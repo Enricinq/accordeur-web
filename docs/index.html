@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Accordeur</title>
+<!-- Aucune connexion possible vers un autre serveur : le son ne peut pas quitter l'appareil. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Accordeur pour guitare classique et banjo ténor irlandais.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-title" content="Accordeur">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <div class="topbar">
+    <fieldset class="segmented" id="instrument">
+      <legend class="sr">Instrument</legend>
+      <label><input type="radio" name="instrument" value="classicalGuitar"><span>Guitare</span></label>
+      <label><input type="radio" name="instrument" value="irishTenorBanjo"><span>Banjo ténor</span></label>
+    </fieldset>
+    <button id="open-settings" class="icon-button" aria-label="Réglages">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h9m6 0h3M3 12h3m6 0h9M3 18h11m6 0h1"/><circle cx="15" cy="6" r="2.5"/><circle cx="9" cy="12" r="2.5"/><circle cx="17" cy="18" r="2.5"/></svg>
+    </button>
+  </div>
+
+  <section class="gauge" aria-label="Accord">
+    <header>
+      <h1 id="string-name"></h1>
+      <p id="target" class="secondary"></p>
+    </header>
+    <svg id="dial" viewBox="0 0 320 252" role="img" aria-label="Cadran d'accord">
+      <g id="sectors"></g>
+      <g id="ticks"></g>
+      <line id="needle" x1="160" y1="160" x2="160" y2="12" hidden></line>
+      <circle id="hub" cx="160" cy="160" r="7"></circle>
+    </svg>
+    <div id="readout">
+      <p id="verdict"></p>
+      <p id="detail" class="secondary"></p>
+      <button id="start" class="primary" hidden>Démarrer l'accordeur</button>
+    </div>
+    <p id="announcer" class="sr" role="status"></p>
+  </section>
+
+  <section id="neck" role="group" aria-label="Manche : choix de la corde"></section>
+</main>
+
+<dialog id="settings" aria-labelledby="settings-title">
+  <div class="sheet-head">
+    <h2 id="settings-title">Réglages</h2>
+    <button id="close-settings" class="text-button">OK</button>
+  </div>
+
+  <h3 id="a4-title">Diapason</h3>
+  <div class="card row">
+    <span>La = <output id="a4-value" aria-live="polite"></output> Hz</span>
+    <span class="stepper" role="group" aria-labelledby="a4-title">
+      <button id="a4-down" aria-label="Baisser le diapason de 1 Hz">−</button>
+      <button id="a4-up" aria-label="Monter le diapason de 1 Hz">+</button>
+    </span>
+  </div>
+  <button id="a4-reset" class="text-button">Revenir à 440 Hz</button>
+  <p class="note">À ajuster pour jouer avec un instrument à hauteur fixe (accordéon, concertina) ou un enregistrement.</p>
+
+  <h3>Affichage de l'écart</h3>
+  <fieldset class="segmented" id="unit">
+    <legend class="sr">Unité</legend>
+    <label><input type="radio" name="unit" value="hertz"><span>Hz</span></label>
+    <label><input type="radio" name="unit" value="cents"><span>cents</span></label>
+  </fieldset>
+  <p class="note">Hz : écart de fréquence absolu, propre à chaque corde. Cents : centièmes de demi-ton, même échelle pour toutes les cordes (100 cents = 1 demi-ton).</p>
+
+  <h3>Tolérance</h3>
+  <fieldset class="segmented" id="tolerance"><legend class="sr">Zone verte, en cents</legend></fieldset>
+  <p class="note">Qu'est-ce qu'un cent ? Un centième de demi-ton : 100 cents séparent deux notes voisines (Mi et Fa), 1 200 cents font une octave. Ce n'est pas un pourcentage. L'échelle suit notre perception de la hauteur : un même écart en cents s'entend pareil sur toutes les cordes, alors qu'un écart en Hz n'a pas le même sens sur une corde grave et sur une corde aiguë.</p>
+  <p class="note" id="tolerance-note"></p>
+
+  <h3>Écran</h3>
+  <label class="card row"><span>Garder l'écran allumé</span><input type="checkbox" id="keep-screen-on"></label>
+  <p class="note" id="wake-note">Empêche la mise en veille tant que l'accordeur écoute.</p>
+
+  <h3>À propos</h3>
+  <p class="note">Le son est analysé sur votre appareil. Il n'est ni enregistré, ni transmis. Vos réglages sont conservés dans ce navigateur.</p>
+  <p class="note" id="diagnostic"></p>
+  <p class="note">Détection de hauteur : algorithme YIN (de Cheveigné et Kawahara, 2002). Icône générée avec Gemini.</p>
+</dialog>
+
+<noscript>L'accordeur a besoin de JavaScript.</noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>
